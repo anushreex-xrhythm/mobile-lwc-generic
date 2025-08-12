@@ -1,0 +1,195 @@
+<template>
+    <div class="slds-card">
+        <!-- Form Header -->
+        <div if:true={metadataConfig.title} class="slds-card__header slds-grid">
+            <header
+                class="slds-media slds-media_center slds-has-flexi-truncate"
+            >
+                <div class="slds-media__body">
+                    <h2 class="slds-card__header-title">
+                        <span class="slds-text-heading_small"
+                            >{metadataConfig.title}</span
+                        >
+                    </h2>
+                </div>
+            </header>
+        </div>
+
+        <!-- Form Body -->
+        <div class="slds-card__body slds-card__body_inner">
+            <form class="slds-form slds-form_stacked" onsubmit={handleSubmit}>
+                <template for:each={metadataConfig.sections} for:item="section">
+                    <fieldset key={section.label} class="slds-form-element">
+                        <legend
+                            if:true={section.label}
+                            class="slds-form-element__legend slds-form-element__label"
+                        >
+                            {section.label}
+                        </legend>
+
+                        <div class="slds-form-element__control">
+                            <template
+                                for:each={section.fields}
+                                for:item="field"
+                            >
+                                <div
+                                    key={field.apiName}
+                                    class="slds-form-element slds-m-bottom_medium"
+                                >
+                                    <!-- Text Input Fields -->
+                                    <template if:true={field.isTextType}>
+                                        <lightning-input
+                                            label={field.label}
+                                            name={field.apiName}
+                                            type={field.type}
+                                            value={field.value}
+                                            placeholder={field.placeholder}
+                                            required={field.required}
+                                            disabled={field.disabled}
+                                            readonly={field.readonly}
+                                            help-text={field.helpText}
+                                            onchange={handleFieldChange}
+                                        >
+                                        </lightning-input>
+                                    </template>
+
+                                    <!-- Textarea Fields -->
+                                    <template if:true={field.isTextarea}>
+                                        <lightning-input
+                                            label={field.label}
+                                            name={field.apiName}
+                                            type="textarea"
+                                            value={field.value}
+                                            placeholder={field.placeholder}
+                                            required={field.required}
+                                            disabled={field.disabled}
+                                            readonly={field.readonly}
+                                            help-text={field.helpText}
+                                            rows={field.rows}
+                                            onchange={handleFieldChange}
+                                        >
+                                        </lightning-input>
+                                    </template>
+
+                                    <!-- Picklist/Combobox Fields -->
+                                    <template if:true={field.isPicklist}>
+                                        <div class="slds-form-element">
+                                            <label
+                                                class="slds-form-element__label"
+                                                for={field.uniqueId}
+                                            >
+                                                <abbr
+                                                    if:true={field.required}
+                                                    class="slds-required"
+                                                    title="required"
+                                                    >*</abbr
+                                                >
+                                                {field.label}
+                                            </label>
+                                            <div
+                                                class="slds-form-element__control"
+                                            >
+                                                <div
+                                                    class="slds-select_container"
+                                                >
+                                                    <select
+                                                        id={field.uniqueId}
+                                                        class="slds-select"
+                                                        name={field.apiName}
+                                                        value={field.value}
+                                                        required={field.required}
+                                                        disabled={field.disabled}
+                                                        onchange={handleFieldChange}
+                                                    >
+                                                        <option value="">
+                                                            --None--
+                                                        </option>
+                                                        <template
+                                                            for:each={field.options}
+                                                            for:item="option"
+                                                        >
+                                                            <option
+                                                                key={option.value}
+                                                                value={option.value}
+                                                            >
+                                                                {option.label}
+                                                            </option>
+                                                        </template>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div
+                                                if:true={field.helpText}
+                                                class="slds-form-element__help"
+                                            >
+                                                {field.helpText}
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <!-- Checkbox Fields -->
+                                    <template if:true={field.isCheckbox}>
+                                        <lightning-input
+                                            label={field.label}
+                                            name={field.apiName}
+                                            type="checkbox"
+                                            checked={field.checked}
+                                            disabled={field.disabled}
+                                            help-text={field.helpText}
+                                            onchange={handleFieldChange}
+                                        >
+                                        </lightning-input>
+                                    </template>
+
+                                    <!-- Lookup Fields (simplified version) -->
+                                    <template if:true={field.isLookup}>
+                                        <lightning-input
+                                            label={field.label}
+                                            name={field.apiName}
+                                            type="search"
+                                            value={field.displayValue}
+                                            placeholder={field.placeholder}
+                                            required={field.required}
+                                            disabled={field.disabled}
+                                            readonly={field.readonly}
+                                            help-text={field.helpText}
+                                            onchange={handleLookupChange}
+                                        >
+                                        </lightning-input>
+                                    </template>
+                                </div>
+                            </template>
+                        </div>
+                    </fieldset>
+                </template>
+            </form>
+        </div>
+
+        <!-- Form Footer with Actions -->
+        <div if:true={hasActions} class="slds-card__footer">
+            <div class="slds-grid slds-grid_align-center">
+                <template for:each={metadataConfig.actions} for:item="action">
+                    <lightning-button
+                        key={action.action}
+                        label={action.label}
+                        variant={action.variant}
+                        disabled={action.disabled}
+                        name={action.action}
+                        onclick={handleAction}
+                        class="slds-m-left_x-small"
+                    >
+                    </lightning-button>
+                </template>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div if:true={isLoading} class="slds-spinner_container">
+            <div role="status" class="slds-spinner slds-spinner_medium">
+                <span class="slds-assistive-text">Processing...</span>
+                <div class="slds-spinner__dot-a"></div>
+                <div class="slds-spinner__dot-b"></div>
+            </div>
+        </div>
+    </div>
+</template>

@@ -1,0 +1,216 @@
+<template>
+    <div class="slds-table_edit_container slds-is-relative">
+        <!-- Table Header -->
+        <div if:true={title} class="slds-page-header">
+            <div class="slds-page-header__row">
+                <div class="slds-page-header__col-title">
+                    <div class="slds-media">
+                        <div class="slds-media__body">
+                            <div class="slds-page-header__name">
+                                <div class="slds-page-header__name-title">
+                                    <h1>
+                                        <span
+                                            class="slds-page-header__title slds-truncate"
+                                            title={title}
+                                            >{title}</span
+                                        >
+                                    </h1>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Container -->
+        <table class={computedTableClass} role="grid">
+            <!-- Table Header -->
+            <thead>
+                <tr class="slds-line-height_reset">
+                    <th
+                        if:true={enableRowSelection}
+                        class="slds-text-align_right"
+                        scope="col"
+                        style="width: 3.25rem"
+                    >
+                        <div class="slds-checkbox">
+                            <input
+                                type="checkbox"
+                                id="select-all"
+                                checked={allRowsSelected}
+                                onchange={handleSelectAll}
+                            />
+                            <label
+                                class="slds-checkbox__label"
+                                for="select-all"
+                            >
+                                <span class="slds-checkbox__faux"></span>
+                                <span class="slds-assistive-text"
+                                    >Select All</span
+                                >
+                            </label>
+                        </div>
+                    </th>
+                    <template for:each={columns} for:item="column">
+                        <th
+                            key={column.fieldName}
+                            class={column.headerClass}
+                            scope="col"
+                        >
+                            <div
+                                class="slds-grid slds-grid_vertical-align-center slds-has-flexi-truncate"
+                            >
+                                <span class="slds-truncate" title={column.label}
+                                    >{column.label}</span
+                                >
+                                <div
+                                    if:true={column.sortable}
+                                    class="slds-icon_container slds-icon-utility-arrowdown"
+                                >
+                                    <button
+                                        class="slds-button slds-button_icon slds-button_icon-bare"
+                                        onclick={handleSort}
+                                        data-field={column.fieldName}
+                                        title={column.sortTitle}
+                                    >
+                                        <svg
+                                            class="slds-icon slds-icon_x-small slds-text-default"
+                                            aria-hidden="true"
+                                        >
+                                            <!-- Sort icon SVG -->
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </th>
+                    </template>
+                </tr>
+            </thead>
+
+            <!-- Table Body -->
+            <tbody>
+                <template
+                    for:each={displayedData}
+                    for:item="row"
+                    for:index="index"
+                >
+                    <tr
+                        key={row.id}
+                        class={row.computedRowClass}
+                        data-row-key={row.id}
+                    >
+                        <td
+                            if:true={enableRowSelection}
+                            role="gridcell"
+                            class="slds-text-align_right"
+                        >
+                            <div class="slds-checkbox">
+                                <input
+                                    type="checkbox"
+                                    id={row.checkboxId}
+                                    checked={row.selected}
+                                    onchange={handleRowSelection}
+                                    data-row-key={row.id}
+                                />
+                                <label
+                                    class="slds-checkbox__label"
+                                    for={row.checkboxId}
+                                >
+                                    <span class="slds-checkbox__faux"></span>
+                                    <span class="slds-assistive-text"
+                                        >Select Row</span
+                                    >
+                                </label>
+                            </div>
+                        </td>
+                        <template for:each={columns} for:item="column">
+                            <td
+                                key={column.fieldName}
+                                role="gridcell"
+                                class={column.cellClass}
+                            >
+                                <div
+                                    if:true={column.isText}
+                                    class="slds-truncate"
+                                    title={row.data[column.fieldName]}
+                                >
+                                    {row.data[column.fieldName]}
+                                </div>
+                                <div
+                                    if:true={column.isEmail}
+                                    class="slds-truncate"
+                                >
+                                    <a
+                                        href={row.computedEmailHref[column.fieldName]}
+                                        >{row.data[column.fieldName]}</a
+                                    >
+                                </div>
+                                <div
+                                    if:true={column.isPhone}
+                                    class="slds-truncate"
+                                >
+                                    <a
+                                        href={row.computedPhoneHref[column.fieldName]}
+                                        >{row.data[column.fieldName]}</a
+                                    >
+                                </div>
+                                <div
+                                    if:true={column.isAction}
+                                    class="slds-cell-wrap"
+                                >
+                                    <div
+                                        class="slds-dropdown-trigger slds-dropdown-trigger_click"
+                                    >
+                                        <button
+                                            class="slds-button slds-button_icon slds-button_icon-border-filled slds-button_icon-x-small"
+                                            onclick={handleRowAction}
+                                            data-row-key={row.id}
+                                        >
+                                            <svg
+                                                class="slds-icon slds-icon_x-small"
+                                                aria-hidden="true"
+                                            >
+                                                <!-- Dropdown icon SVG -->
+                                            </svg>
+                                            <span class="slds-assistive-text"
+                                                >Show More</span
+                                            >
+                                        </button>
+                                    </div>
+                                </div>
+                            </td>
+                        </template>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+
+        <!-- Empty State -->
+        <div
+            if:true={isEmpty}
+            class="slds-illustration slds-illustration_small"
+        >
+            <svg
+                class="slds-illustration__svg"
+                viewBox="0 0 454 218"
+                aria-hidden="true"
+            >
+                <!-- Empty state illustration -->
+            </svg>
+            <div class="slds-text-longform">
+                <h3 class="slds-text-heading_medium">No data to display</h3>
+                <p class="slds-text-body_regular">{emptyStateMessage}</p>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div if:true={isLoading} class="slds-spinner_container">
+            <div role="status" class="slds-spinner slds-spinner_medium">
+                <span class="slds-assistive-text">Loading</span>
+                <div class="slds-spinner__dot-a"></div>
+                <div class="slds-spinner__dot-b"></div>
+            </div>
+        </div>
+    </div>
+</template>

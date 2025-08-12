@@ -1,0 +1,116 @@
+<template>
+    <div class="slds-card">
+        <!-- Table Header -->
+        <div class="slds-card__header slds-grid">
+            <header
+                class="slds-media slds-media_center slds-has-flexi-truncate"
+            >
+                <div class="slds-media__body">
+                    <h2
+                        if:true={metadataConfig.title}
+                        class="slds-card__header-title"
+                    >
+                        <span class="slds-text-heading_small"
+                            >{metadataConfig.title}</span
+                        >
+                    </h2>
+                </div>
+            </header>
+
+            <!-- Action Buttons -->
+            <div if:true={hasHeaderActions} class="slds-no-flex">
+                <template for:each={metadataConfig.actions} for:item="action">
+                    <lightning-button
+                        key={action.action}
+                        label={action.label}
+                        variant={action.variant}
+                        disabled={action.disabled}
+                        name={action.action}
+                        onclick={handleHeaderAction}
+                        class="slds-m-left_x-small"
+                    >
+                    </lightning-button>
+                </template>
+            </div>
+        </div>
+
+        <!-- Search and Filters -->
+        <div
+            if:true={enableSearch}
+            class="slds-card__body slds-card__body_inner"
+        >
+            <div class="slds-grid slds-gutters slds-wrap">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-input
+                        label="Search"
+                        name="search"
+                        type="search"
+                        value={searchTerm}
+                        placeholder="Search records..."
+                        onchange={handleSearch}
+                    >
+                    </lightning-input>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="slds-card__body slds-card__body_inner">
+            <lightning-datatable
+                columns={processedColumns}
+                data={displayedRecords}
+                key-field="Id"
+                enable-row-selection={metadataConfig.enableRowSelection}
+                max-row-selection={metadataConfig.maxRowSelection}
+                selected-rows={selectedRows}
+                sorted-by={sortedBy}
+                sorted-direction={sortedDirection}
+                is-loading={isLoading}
+                empty-state-message={emptyStateMessage}
+                onrowselection={handleRowSelection}
+                onrowaction={handleRowAction}
+                onsort={handleSort}
+            >
+            </lightning-datatable>
+        </div>
+
+        <!-- Pagination -->
+        <div if:true={enablePagination} class="slds-card__footer">
+            <div
+                class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center"
+            >
+                <div class="slds-col">
+                    <span class="slds-text-body_small">
+                        Showing {displayStartRecord} to {displayEndRecord} of
+                        {totalRecords} records
+                    </span>
+                </div>
+                <div class="slds-col slds-no-flex">
+                    <div class="slds-button-group" role="group">
+                        <lightning-button
+                            label="Previous"
+                            disabled={isFirstPage}
+                            onclick={handlePreviousPage}
+                        >
+                        </lightning-button>
+                        <lightning-button
+                            label="Next"
+                            disabled={isLastPage}
+                            onclick={handleNextPage}
+                        >
+                        </lightning-button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div if:true={isLoading} class="slds-spinner_container">
+            <div role="status" class="slds-spinner slds-spinner_medium">
+                <span class="slds-assistive-text">Loading...</span>
+                <div class="slds-spinner__dot-a"></div>
+                <div class="slds-spinner__dot-b"></div>
+            </div>
+        </div>
+    </div>
+</template>

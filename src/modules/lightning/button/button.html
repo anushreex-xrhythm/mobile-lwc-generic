@@ -1,0 +1,19 @@
+<template>
+    <button
+        class={computedButtonClass}
+        disabled={disabled}
+        type={type}
+        onclick={handleClick}
+        title={title}
+        aria-label={ariaLabel}
+    >
+        <span if:true={iconName} class={computedIconClass}>
+            <!-- Icon would be implemented here with proper SLDS icon -->
+            <svg class="slds-button__icon" aria-hidden="true">
+                <!-- SVG icon implementation -->
+            </svg>
+        </span>
+        <span if:true={label} class="slds-button__label">{label}</span>
+        <slot></slot>
+    </button>
+</template>

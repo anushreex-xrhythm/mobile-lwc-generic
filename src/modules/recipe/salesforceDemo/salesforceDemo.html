@@ -1,0 +1,262 @@
+<template>
+    <div class="slds-grid slds-wrap slds-gutters">
+        <!-- Salesforce Connection Status -->
+        <div class="slds-col slds-size_1-of-1">
+            <div class="slds-card">
+                <div class="slds-card__header slds-grid">
+                    <header
+                        class="slds-media slds-media_center slds-has-flexi-truncate"
+                    >
+                        <div class="slds-media__body">
+                            <h2 class="slds-card__header-title">
+                                <span class="slds-text-heading_small"
+                                    >Salesforce Connection</span
+                                >
+                            </h2>
+                        </div>
+                    </header>
+                </div>
+                <div class="slds-card__body slds-card__body_inner">
+                    <template if:false={isConnected}>
+                        <div class="slds-grid slds-gutters slds-wrap">
+                            <div
+                                class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3"
+                            >
+                                <lightning-input
+                                    label="Username"
+                                    name="username"
+                                    type="email"
+                                    value={credentials.username}
+                                    placeholder="your.email@company.com"
+                                    required
+                                    onchange={handleCredentialChange}
+                                >
+                                </lightning-input>
+                            </div>
+                            <div
+                                class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3"
+                            >
+                                <lightning-input
+                                    label="Password"
+                                    name="password"
+                                    type="password"
+                                    value={credentials.password}
+                                    placeholder="Your password"
+                                    required
+                                    onchange={handleCredentialChange}
+                                >
+                                </lightning-input>
+                            </div>
+                            <div
+                                class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3"
+                            >
+                                <lightning-input
+                                    label="Security Token"
+                                    name="token"
+                                    type="password"
+                                    value={credentials.token}
+                                    placeholder="Security token"
+                                    required
+                                    onchange={handleCredentialChange}
+                                >
+                                </lightning-input>
+                            </div>
+                        </div>
+                        <div class="slds-m-top_medium">
+                            <lightning-button
+                                label="Connect to Salesforce"
+                                variant="brand"
+                                disabled={isConnecting}
+                                onclick={handleConnect}
+                            >
+                            </lightning-button>
+                        </div>
+                    </template>
+
+                    <template if:true={isConnected}>
+                        <div
+                            class="slds-notify slds-notify_alert slds-theme_success"
+                        >
+                            <span class="slds-assistive-text">Success</span>
+                            <h2>✅ Connected to Salesforce</h2>
+                        </div>
+                        <div class="slds-m-top_medium">
+                            <lightning-button
+                                label="Disconnect"
+                                variant="neutral"
+                                onclick={handleDisconnect}
+                            >
+                            </lightning-button>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Form Demo -->
+        <div
+            if:true={isConnected}
+            class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2"
+        >
+            <div class="slds-card">
+                <div class="slds-card__header slds-grid">
+                    <header
+                        class="slds-media slds-media_center slds-has-flexi-truncate"
+                    >
+                        <div class="slds-media__body">
+                            <h2 class="slds-card__header-title">
+                                <span class="slds-text-heading_small"
+                                    >Dynamic Form Demo</span
+                                >
+                            </h2>
+                        </div>
+                    </header>
+                    <div class="slds-no-flex">
+                        <div class="slds-button-group" role="group">
+                            <lightning-button
+                                label="Account Form"
+                                variant={accountFormActive}
+                                onclick={showAccountForm}
+                            >
+                            </lightning-button>
+                            <lightning-button
+                                label="Contact Form"
+                                variant={contactFormActive}
+                                onclick={showContactForm}
+                            >
+                            </lightning-button>
+                        </div>
+                    </div>
+                </div>
+                <div class="slds-card__body slds-card__body_inner">
+                    <recipe-dynamic-form
+                        metadata-config={currentFormConfig}
+                        mode="create"
+                        onaction={handleFormAction}
+                        onsave={handleFormSave}
+                        onshowmessage={handleMessage}
+                    >
+                    </recipe-dynamic-form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Table Demo -->
+        <div
+            if:true={isConnected}
+            class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2"
+        >
+            <div class="slds-card">
+                <div class="slds-card__header slds-grid">
+                    <header
+                        class="slds-media slds-media_center slds-has-flexi-truncate"
+                    >
+                        <div class="slds-media__body">
+                            <h2 class="slds-card__header-title">
+                                <span class="slds-text-heading_small"
+                                    >Dynamic Table Demo</span
+                                >
+                            </h2>
+                        </div>
+                    </header>
+                    <div class="slds-no-flex">
+                        <div class="slds-button-group" role="group">
+                            <lightning-button
+                                label="Contact Table"
+                                variant={contactTableActive}
+                                onclick={showContactTable}
+                            >
+                            </lightning-button>
+                            <lightning-button
+                                label="Account Table"
+                                variant={accountTableActive}
+                                onclick={showAccountTable}
+                            >
+                            </lightning-button>
+                        </div>
+                    </div>
+                </div>
+                <div class="slds-card__body slds-card__body_inner">
+                    <recipe-dynamic-table
+                        metadata-config={currentTableConfig}
+                        auto-load={autoLoadTable}
+                        oncreaterecord={handleCreateRecord}
+                        oneditrecord={handleEditRecord}
+                        onrowaction={handleRowAction}
+                        onshowmessage={handleMessage}
+                    >
+                    </recipe-dynamic-table>
+                </div>
+            </div>
+        </div>
+
+        <!-- API Testing Panel -->
+        <div if:true={isConnected} class="slds-col slds-size_1-of-1">
+            <div class="slds-card">
+                <div class="slds-card__header slds-grid">
+                    <header
+                        class="slds-media slds-media_center slds-has-flexi-truncate"
+                    >
+                        <div class="slds-media__body">
+                            <h2 class="slds-card__header-title">
+                                <span class="slds-text-heading_small"
+                                    >JSForce API Testing</span
+                                >
+                            </h2>
+                        </div>
+                    </header>
+                </div>
+                <div class="slds-card__body slds-card__body_inner">
+                    <div class="slds-grid slds-gutters slds-wrap">
+                        <div
+                            class="slds-col slds-size_1-of-1 slds-medium-size_2-of-3"
+                        >
+                            <lightning-input
+                                label="SOQL Query"
+                                name="soqlQuery"
+                                type="textarea"
+                                value={soqlQuery}
+                                placeholder="SELECT Id, Name FROM Account LIMIT 10"
+                                rows="3"
+                                onchange={handleSoqlChange}
+                            >
+                            </lightning-input>
+                        </div>
+                        <div
+                            class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3"
+                        >
+                            <lightning-button
+                                label="Execute Query"
+                                variant="brand"
+                                disabled={isQuerying}
+                                onclick={executeQuery}
+                                class="slds-m-top_large"
+                            >
+                            </lightning-button>
+                        </div>
+                    </div>
+
+                    <div if:true={queryResult} class="slds-m-top_medium">
+                        <h3 class="slds-text-heading_small slds-m-bottom_small">
+                            Query Results:
+                        </h3>
+                        <div
+                            class="slds-box slds-theme_shade"
+                            style="max-height: 200px; overflow-y: auto"
+                        >
+                            <pre>{queryResultText}</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Messages -->
+    <template if:true={showToast}>
+        <div class={toastClass}>
+            <span class="slds-assistive-text">{toastType}</span>
+            <h2>{toastMessage}</h2>
+        </div>
+    </template>
+</template>
