@@ -8,7 +8,7 @@
         "@salesforce-ux/design-system": "^2.27.2",
         "chart.js": "^4.4.9",
         "d3": "^7.9.0",
-        "fastify": "^5.2.2",
+        "fastify": "^5.6.1",
         "jsforce": "^2.0.0-beta.27",
         "lwc": "^8.12.7",
         "lwc-recipes-oss-ui-components": "^0.3.2",
